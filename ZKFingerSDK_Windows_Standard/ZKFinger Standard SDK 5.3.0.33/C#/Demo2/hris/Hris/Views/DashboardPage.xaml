@@ -1,0 +1,82 @@
+<UserControl x:Class="Hris.Views.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Hris.ViewModels"
+             Background="{StaticResource SurfaceBrush}">
+    <ScrollViewer Padding="24" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Dashboard" Style="{StaticResource PageHeader}"/>
+
+            <!-- Stats Cards -->
+            <WrapPanel Margin="0,0,0,24">
+                <Border Style="{StaticResource CardBorder}" Width="220" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="Present Today" Style="{StaticResource CardTitle}" Foreground="{StaticResource SuccessBrush}"/>
+                        <TextBlock Text="{Binding PresentToday}" Style="{StaticResource CardValue}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Width="220" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="Absent Today" Style="{StaticResource CardTitle}" Foreground="{StaticResource DangerBrush}"/>
+                        <TextBlock Text="{Binding AbsentToday}" Style="{StaticResource CardValue}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Width="220" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="Late Today" Style="{StaticResource CardTitle}" Foreground="{StaticResource WarningBrush}"/>
+                        <TextBlock Text="{Binding LateToday}" Style="{StaticResource CardValue}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Width="220" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="Overtime Today" Style="{StaticResource CardTitle}" Foreground="{StaticResource PrimaryBrush}"/>
+                        <TextBlock Text="{Binding OvertimeToday}" Style="{StaticResource CardValue}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Width="220" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="Total Employees" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding TotalEmployees}" Style="{StaticResource CardValue}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Width="220" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="Pending Leaves" Style="{StaticResource CardTitle}" Foreground="{StaticResource WarningBrush}"/>
+                        <TextBlock Text="{Binding PendingLeaves}" Style="{StaticResource CardValue}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <!-- Recent Attendance -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Recent Attendance" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                    <DataGrid ItemsSource="{Binding RecentAttendance}" Style="{StaticResource DataGridStyle}" Height="200">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Employee" Binding="{Binding Employee.FullName}" Width="150"/>
+                            <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat=d}" Width="100"/>
+                            <DataGridTextColumn Header="Time In" Binding="{Binding TimeIn, StringFormat=t}" Width="80"/>
+                            <DataGridTextColumn Header="Time Out" Binding="{Binding TimeOut, StringFormat=t}" Width="80"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding IsLate, Converter={StaticResource BoolToStringConverter}}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Recent Fingerprint Activity -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Recent Fingerprint Activity" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                    <DataGrid ItemsSource="{Binding RecentFingerprintLogs}" Style="{StaticResource DataGridStyle}" Height="200">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Employee" Binding="{Binding Employee.FullName}" Width="150"/>
+                            <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="100"/>
+                            <DataGridTextColumn Header="Device" Binding="{Binding DeviceName}" Width="120"/>
+                            <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat=g}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

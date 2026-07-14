@@ -1,0 +1,704 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+using libzkfpcsharp;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.IO;
+using Sample;
+using Demo.Controls;
+using Demo.UI;
+
+namespace Demo
+{
+    public partial class Form1 : Form
+    {
+        IntPtr mDevHandle = IntPtr.Zero;
+        IntPtr mDBHandle = IntPtr.Zero;
+        IntPtr FormHandle = IntPtr.Zero;
+        bool bIsTimeToDie = false;
+        bool IsRegister = false;
+        bool bIdentify = true;
+        byte[] FPBuffer;
+        int RegisterCount = 0;
+        const int REGISTER_FINGER_COUNT = 3;
+
+        byte[][] RegTmps = new byte[3][];
+        byte[] RegTmp = new byte[2048];
+        byte[] CapTmp = new byte[2048];
+        int cbCapTmp = 2048;
+        int cbRegTmp = 0;
+        int iFid = 1;
+        Thread captureThread = null;
+
+        private int mfpWidth = 0;
+        private int mfpHeight = 0;
+
+        const int MESSAGE_CAPTURED_OK = 0x0400 + 6;
+
+        private Image _lastFpImage = null;
+        private ToastNotification _toast;
+        private bool _initializing = false;
+
+        [DllImport("user32.dll", EntryPoint = "SendMessageA")]
+        public static extern int SendMessage(IntPtr hwnd, int wMsg, IntPtr wParam, IntPtr lParam);
+        public Form1()
+        {
+            InitializeComponent();
+            InitializeModernTheme();
+            InitializeNavigation();
+            InitializeClock();
+            InitializeAnimations();
+            InitializeScannerUI();
+        }
+
+        private void bnInit_Click(object sender, EventArgs e)
+        {
+            cmbIdx.Items.Clear();
+            int ret = zkfperrdef.ZKFP_ERR_OK;
+            if ((ret = zkfp2.Init()) == zkfperrdef.ZKFP_ERR_OK)
+            {
+                int nCount = zkfp2.GetDeviceCount();
+                if (nCount > 0)
+                {
+                    for (int i = 0; i < nCount; i++)
+                    {
+                        cmbIdx.Items.Add(i.ToString());
+                    }
+                    cmbIdx.SelectedIndex = 0;
+                    bnInit.Enabled = false;
+                    bnFree.Enabled = true;
+                    bnOpen.Enabled = true;
+                }
+                else
+                {
+                    zkfp2.Terminate();
+                    MessageBox.Show("No device connected!");
+                }
+            }
+            else
+            {
+                MessageBox.Show("Initialize fail, ret=" + ret + " !");
+            }
+        }
+
+        private void bnFree_Click(object sender, EventArgs e)
+        {
+            zkfp2.Terminate();
+            cbRegTmp = 0;
+            bnInit.Enabled = true;
+            bnFree.Enabled = false;
+            bnOpen.Enabled = false;
+            bnClose.Enabled = false;
+            bnEnroll.Enabled = false;
+            bnVerify.Enabled = false;
+            bnIdentify.Enabled = false;
+        }
+
+        private void bnOpen_Click(object sender, EventArgs e)
+        {
+            int ret = zkfp.ZKFP_ERR_OK;
+            if (IntPtr.Zero == (mDevHandle = zkfp2.OpenDevice(cmbIdx.SelectedIndex)))
+            {
+                MessageBox.Show("OpenDevice fail");
+                return;
+            }
+            if (IntPtr.Zero == (mDBHandle = zkfp2.DBInit()))
+            {
+                MessageBox.Show("Init DB fail");
+                zkfp2.CloseDevice(mDevHandle);
+                mDevHandle = IntPtr.Zero;
+                return;
+            }
+            bnInit.Enabled = false;
+            bnFree.Enabled = true;
+            bnOpen.Enabled = false;
+            bnClose.Enabled = true;
+            bnEnroll.Enabled = true;
+            bnVerify.Enabled = true;
+            bnIdentify.Enabled = true;
+            RegisterCount = 0;
+            cbRegTmp = 0;
+            iFid = 1;
+            for (int i = 0; i < 3; i++)
+            {
+                RegTmps[i] = new byte[2048];
+            }
+            byte[] paramValue = new byte[4];
+            int size = 4;
+            zkfp2.GetParameters(mDevHandle, 1, paramValue, ref size);
+            zkfp2.ByteArray2Int(paramValue, ref mfpWidth);
+
+            size = 4;
+            zkfp2.GetParameters(mDevHandle, 2, paramValue, ref size);
+            zkfp2.ByteArray2Int(paramValue, ref mfpHeight);
+
+            FPBuffer = new byte[mfpWidth*mfpHeight];
+
+            captureThread = new Thread(new ThreadStart(DoCapture));
+            captureThread.IsBackground = true;
+            captureThread.Start();
+            bIsTimeToDie = false;
+            textRes.Text = "Open succ";
+
+        }
+
+        private void DoCapture()
+        {
+            while (!bIsTimeToDie)
+            {
+                cbCapTmp = 2048;
+                int ret = zkfp2.AcquireFingerprint(mDevHandle, FPBuffer, CapTmp, ref cbCapTmp);
+                if (ret == zkfp.ZKFP_ERR_OK)
+                {
+                    SendMessage(FormHandle, MESSAGE_CAPTURED_OK, IntPtr.Zero, IntPtr.Zero);
+                }
+                Thread.Sleep(200);
+            }
+        }
+
+        protected override void DefWndProc(ref Message m)
+        {
+            switch (m.Msg)
+            {
+                case MESSAGE_CAPTURED_OK:
+                    {
+                        MemoryStream ms = new MemoryStream();
+                        BitmapFormat.GetBitmap(FPBuffer, mfpWidth, mfpHeight, ref ms);
+                        Bitmap bmp = new Bitmap(ms);
+                        this.picFPImg.Image = bmp;
+                        _lastFpImage = bmp;
+                        if (IsRegister)
+                        {
+                            int ret = zkfp.ZKFP_ERR_OK;
+                            int fid = 0, score = 0;
+                            ret = zkfp2.DBIdentify(mDBHandle, CapTmp, ref fid, ref score);
+                            if (zkfp.ZKFP_ERR_OK == ret)
+                            {
+                                textRes.Text = "This finger was already register by " + fid + "!";
+                                return;
+                            }
+                            if (RegisterCount > 0 && zkfp2.DBMatch(mDBHandle, CapTmp, RegTmps[RegisterCount - 1]) <= 0)
+                            {
+                                textRes.Text = "Please press the same finger 3 times for the enrollment";
+                                return;
+                            }
+                            Array.Copy(CapTmp, RegTmps[RegisterCount], cbCapTmp);
+                            String strBase64 = zkfp2.BlobToBase64(CapTmp, cbCapTmp);
+                            byte[] blob = zkfp2.Base64ToBlob(strBase64);
+                            RegisterCount++;
+                            if (RegisterCount >= REGISTER_FINGER_COUNT)
+                            {
+                                RegisterCount = 0;
+                                if (zkfp.ZKFP_ERR_OK == (ret = zkfp2.DBMerge(mDBHandle, RegTmps[0], RegTmps[1], RegTmps[2], RegTmp, ref cbRegTmp)) &&
+                                       zkfp.ZKFP_ERR_OK == (ret = zkfp2.DBAdd(mDBHandle, iFid, RegTmp)))
+                                {
+                                    iFid++;
+                                    textRes.Text = "enroll succ";
+                                }
+                                else
+                                {
+                                    textRes.Text = "enroll fail, error code=" + ret;
+                                }
+                                IsRegister = false;
+                                return;
+                            }
+                            else
+                            {
+                                textRes.Text = "You need to press the " + (REGISTER_FINGER_COUNT - RegisterCount) + " times fingerprint";
+                            }
+                        }
+                        else
+                        {
+                            if (cbRegTmp <= 0)
+                            {
+                                textRes.Text = "Please register your finger first!";
+                                return;
+                            }
+                            if (bIdentify)
+                            {
+                                int ret = zkfp.ZKFP_ERR_OK;
+                                int fid = 0, score = 0;
+                                ret = zkfp2.DBIdentify(mDBHandle, CapTmp, ref fid, ref score);
+                                if (zkfp.ZKFP_ERR_OK == ret)
+                                {
+                                    textRes.Text = "Identify succ, fid= " + fid + ",score=" + score + "!";
+                                    return;
+                                }
+                                else
+                                {
+                                    textRes.Text = "Identify fail, ret= " + ret;
+                                    return;
+                                }
+                            }
+                            else
+                            {
+                                int ret = zkfp2.DBMatch(mDBHandle, CapTmp, RegTmp);
+                                if (0 < ret)
+                                {
+                                    textRes.Text = "Match finger succ, score=" + ret + "!";
+                                    return;
+                                }
+                                else
+                                {
+                                    textRes.Text = "Match finger fail, ret= " + ret;
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                    break;
+
+                default:
+                    base.DefWndProc(ref m);
+                    break;
+            }
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            FormHandle = this.Handle;
+            BeginInvoke(new MethodInvoker(TryAutoInitialize));
+        }
+
+        private void CloseDevice()
+        {
+            if (IntPtr.Zero != mDevHandle)
+            {
+                bIsTimeToDie = true;
+                Thread.Sleep(1000);
+                captureThread.Join();
+                zkfp2.CloseDevice(mDevHandle);
+                mDevHandle = IntPtr.Zero;
+            }
+        }
+
+        private void bnClose_Click(object sender, EventArgs e)
+        {
+            CloseDevice();
+            RegisterCount = 0;
+            Thread.Sleep(1000);
+            bnInit.Enabled = false;
+            bnFree.Enabled = true;
+            bnOpen.Enabled = true;
+            bnClose.Enabled = false;
+            bnEnroll.Enabled = false;
+            bnVerify.Enabled = false;
+            bnIdentify.Enabled = false;
+        }
+
+        private void bnEnroll_Click(object sender, EventArgs e)
+        {
+            if (!IsRegister)
+            {
+                IsRegister = true;
+                RegisterCount = 0;
+                cbRegTmp = 0;
+                textRes.Text = "Please press your finger 3 times!";
+            }
+        }
+
+        private void bnIdentify_Click(object sender, EventArgs e)
+        {
+            if (!bIdentify)
+            {
+                bIdentify = true;
+                textRes.Text = "Please press your finger!";
+            }
+        }
+
+        private void bnVerify_Click(object sender, EventArgs e)
+        {
+            if (bIdentify)
+            {
+                bIdentify = false;
+                textRes.Text = "Please press your finger!";
+            }
+        }
+        private void InitializeModernTheme()
+        {
+            Font = new Font("Segoe UI", 9);
+            _toast = new ToastNotification(this);
+        }
+
+        private void InitializeNavigation()
+        {
+            btnNavAttendance.Click += (s, e) => ShowPage(0);
+            btnNavRegister.Click += (s, e) => ShowPage(1);
+            btnNavDevice.Click += (s, e) => ShowPage(2);
+            btnNavSettings.Click += (s, e) => ShowPage(3);
+            ShowPage(0);
+        }
+
+        private void InitializeClock()
+        {
+            timerClock.Start();
+            lblClock.Text = DateTime.Now.ToString("HH:mm:ss");
+            lblCurrentDate.Text = DateTime.Now.ToString("dddd, MMMM dd, yyyy");
+        }
+
+        private void InitializeAnimations()
+        {
+            timerAnimation.Start();
+        }
+
+        private void InitializeScannerUI()
+        {
+            fpScanner.ScannerState = ScannerState.Idle;
+            fpScanner.StatusText = "Place your finger on the scanner";
+            UpdateDeviceStatus("Disconnected", ThemeManager.ErrorRed);
+        }
+
+        private void TryAutoInitialize()
+        {
+            if (_initializing) return;
+            _initializing = true;
+
+            try
+            {
+                int ret = zkfp2.Init();
+                if (ret == zkfperrdef.ZKFP_ERR_OK)
+                {
+                    lblSdkStatus.Text = "SDK: Ready";
+                    int nCount = zkfp2.GetDeviceCount();
+                    if (nCount > 0)
+                    {
+                        cmbIdx.Items.Clear();
+                        for (int i = 0; i < nCount; i++)
+                            cmbIdx.Items.Add(i.ToString());
+                        cmbIdx.SelectedIndex = 0;
+
+                        mDevHandle = zkfp2.OpenDevice(0);
+                        if (mDevHandle != IntPtr.Zero)
+                        {
+                            mDBHandle = zkfp2.DBInit();
+                            if (mDBHandle != IntPtr.Zero)
+                            {
+                                RegisterCount = 0; cbRegTmp = 0; iFid = 1;
+                                for (int i = 0; i < 3; i++)
+                                    RegTmps[i] = new byte[2048];
+
+                                byte[] paramValue = new byte[4]; int size = 4;
+                                zkfp2.GetParameters(mDevHandle, 1, paramValue, ref size);
+                                zkfp2.ByteArray2Int(paramValue, ref mfpWidth);
+                                size = 4;
+                                zkfp2.GetParameters(mDevHandle, 2, paramValue, ref size);
+                                zkfp2.ByteArray2Int(paramValue, ref mfpHeight);
+                                FPBuffer = new byte[mfpWidth * mfpHeight];
+
+                                captureThread = new Thread(new ThreadStart(DoCapture));
+                                captureThread.IsBackground = true;
+                                captureThread.Start();
+                                bIsTimeToDie = false;
+                                textRes.Text = "Open succ";
+
+                                UpdateDeviceStatus("Connected", ThemeManager.SuccessGreen);
+                                UpdateStatusBar();
+                                _toast.Show("Device connected", ToastNotification.ToastType.Success);
+                                _initializing = false;
+                                return;
+                            }
+                            zkfp2.CloseDevice(mDevHandle);
+                            mDevHandle = IntPtr.Zero;
+                        }
+                    }
+                    zkfp2.Terminate();
+                }
+                UpdateDeviceStatus("Disconnected", ThemeManager.ErrorRed);
+                UpdateStatusBar();
+            }
+            catch
+            {
+                UpdateDeviceStatus("Disconnected", ThemeManager.ErrorRed);
+                UpdateStatusBar();
+            }
+            _initializing = false;
+        }
+
+        private void UpdateStatusBar()
+        {
+            if (mDevHandle != IntPtr.Zero)
+            {
+                lblSdkStatus.Text = "SDK: Ready";
+                lblDbStatus.Text = "Database: Initialized";
+                lblConnectionStatus.Text = "Device: Connected";
+                lblConnectionStatus.ForeColor = ThemeManager.SuccessGreen;
+            }
+            else
+            {
+                lblSdkStatus.Text = "SDK: Ready";
+                lblDbStatus.Text = "Database: Not initialized";
+                lblConnectionStatus.Text = "Device: Disconnected";
+                lblConnectionStatus.ForeColor = ThemeManager.ErrorRed;
+            }
+        }
+
+        private void UpdateDeviceStatus(string status, Color color)
+        {
+            lblDeviceStatus.Text = status;
+            lblDeviceStatus.ForeColor = color;
+        }
+
+        private void ShowPage(int index)
+        {
+            pnlAttendance.Visible = (index == 0);
+            pnlRegister.Visible = (index == 1);
+            pnlDevice.Visible = (index == 2);
+            pnlSettings.Visible = (index == 3);
+
+            btnNavAttendance.IsActive = (index == 0);
+            btnNavRegister.IsActive = (index == 1);
+            btnNavDevice.IsActive = (index == 2);
+            btnNavSettings.IsActive = (index == 3);
+
+            if (index == 2) UpdateDeviceInfo();
+        }
+
+        private void UpdateDeviceInfo()
+        {
+            lblSdkVersion.Text = "ZKFinger 5.3.0.33";
+            lblReaderModel.Text = mDevHandle != IntPtr.Zero ? "ZKTeco USB" : "Not connected";
+            lblReaderSerial.Text = mDevHandle != IntPtr.Zero ? "Connected" : "N/A";
+            lblFirmwareVersion.Text = mDevHandle != IntPtr.Zero ? "1.0" : "N/A";
+            lblUsbConnection.Text = mDevHandle != IntPtr.Zero ? "Active (USB)" : "Disconnected";
+            lblCaptureQuality.Text = "Standard";
+            lblDeviceStatus2.Text = mDevHandle != IntPtr.Zero ? "Online" : "Offline";
+        }
+        private void btnNavAttendance_Click(object sender, EventArgs e) { ShowPage(0); }
+        private void btnNavRegister_Click(object sender, EventArgs e) { ShowPage(1); }
+        private void btnNavDevice_Click(object sender, EventArgs e) { ShowPage(2); }
+        private void btnNavSettings_Click(object sender, EventArgs e) { ShowPage(3); }
+
+        private void btnTimeIn_Click(object sender, EventArgs e)
+        {
+            if (mDevHandle == IntPtr.Zero)
+            {
+                _toast.Show("Connect device first", ToastNotification.ToastType.Warning);
+                return;
+            }
+            if (cbRegTmp <= 0)
+            {
+                _toast.Show("No fingerprints registered", ToastNotification.ToastType.Warning);
+                return;
+            }
+            bIdentify = true;
+            UpdateScannerState(ScannerState.Scanning, "Place your finger for Time In");
+        }
+
+        private void btnTimeOut_Click(object sender, EventArgs e)
+        {
+            if (mDevHandle == IntPtr.Zero)
+            {
+                _toast.Show("Connect device first", ToastNotification.ToastType.Warning);
+                return;
+            }
+            if (cbRegTmp <= 0)
+            {
+                _toast.Show("No fingerprints registered", ToastNotification.ToastType.Warning);
+                return;
+            }
+            bIdentify = true;
+            UpdateScannerState(ScannerState.Scanning, "Place your finger for Time Out");
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            lblEmployeeInfo.Text = "No employee detected";
+            lblAttendanceResult.Text = "Ready";
+            lblAttendanceResult.ForeColor = ThemeManager.TextSecondary;
+            UpdateScannerState(ScannerState.Idle, "Place your finger on the scanner");
+        }
+
+        private void btnRegisterNew_Click(object sender, EventArgs e)
+        {
+            bnEnroll_Click(sender, e);
+            progressEnroll.Value = 0;
+            lblEnrollStep.Text = "Press finger 1 of 3";
+            lblQuality.Text = "Fingerprint Quality: Waiting...";
+            UpdateScannerState(ScannerState.Scanning, "Enrollment started");
+        }
+
+        private void btnReset_Click(object sender, EventArgs e)
+        {
+            txtEmployeeId.Clear(); txtFirstName.Clear(); txtMiddleName.Clear();
+            txtLastName.Clear(); txtDepartment.Clear(); txtPosition.Clear();
+            txtEmail.Clear(); txtPhone.Clear();
+            picPhoto.Image = null;
+            progressEnroll.Value = 0;
+            lblEnrollStep.Text = "Press finger 1 of 3";
+            lblQuality.Text = "Fingerprint Quality: Waiting...";
+            IsRegister = false;
+            RegisterCount = 0;
+            cbRegTmp = 0;
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            IsRegister = false;
+            RegisterCount = 0;
+            cbRegTmp = 0;
+            progressEnroll.Value = 0;
+            lblEnrollStep.Text = "Press finger 1 of 3";
+            UpdateScannerState(ScannerState.Idle, "Enrollment cancelled");
+            ShowPage(0);
+        }
+
+        private void btnUploadPhoto_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
+                dlg.Title = "Select Employee Photo";
+                if (dlg.ShowDialog() == DialogResult.OK)
+                {
+                    picPhoto.Image = Image.FromFile(dlg.FileName);
+                }
+            }
+        }
+
+        private void btnRefreshDevice_Click(object sender, EventArgs e)
+        {
+            UpdateDeviceInfo();
+        }
+
+        private void timerClock_Tick(object sender, EventArgs e)
+        {
+            lblClock.Text = DateTime.Now.ToString("HH:mm:ss");
+            lblCurrentDate.Text = DateTime.Now.ToString("dddd, MMMM dd, yyyy");
+        }
+
+        private void timerAnimation_Tick(object sender, EventArgs e)
+        {
+            if (picFPImg.Image != null && picFPImg.Image != _lastFpImage)
+            {
+                _lastFpImage = picFPImg.Image;
+                fpScanner.SetFingerprintImage(new Bitmap(picFPImg.Image));
+            }
+
+            string status = textRes.Text;
+            if (string.IsNullOrEmpty(status) || status == "Open succ")
+            {
+                if (fpScanner.ScannerState == ScannerState.Scanning)
+                {
+                    fpScanner.ScannerState = ScannerState.Idle;
+                    fpScanner.StatusText = "Place your finger on the scanner";
+                }
+            }
+            else if (status.Contains("succ") || status.Contains("Welcome"))
+            {
+                fpScanner.ScannerState = ScannerState.Verified;
+                fpScanner.StatusText = status;
+                lblAttendanceResult.Text = status;
+                lblAttendanceResult.ForeColor = ThemeManager.SuccessGreen;
+            }
+            else if (IsRegister && (status.Contains("press") || status.Contains("finger")))
+            {
+                fpScanner.ScannerState = ScannerState.Scanning;
+                fpScanner.StatusText = status;
+                float pulse = (float)(Math.Sin(Environment.TickCount * 0.005) * 0.5 + 0.5);
+                fpScanner.PulseValue = pulse;
+
+                if (status.Contains("3 times"))
+                {
+                    progressEnroll.Value = 0;
+                    lblEnrollStep.Text = "Press finger 1 of 3";
+                }
+                else if (status.Contains("2 times"))
+                {
+                    progressEnroll.Value = 33;
+                    lblEnrollStep.Text = "Press finger 2 of 3";
+                }
+                else if (status.Contains("1 times"))
+                {
+                    progressEnroll.Value = 66;
+                    lblEnrollStep.Text = "Press finger 3 of 3";
+                }
+                else
+                {
+                    progressEnroll.Value = 0;
+                }
+            }
+            else if (status.Contains("fail") || status.Contains("already register"))
+            {
+                fpScanner.ScannerState = ScannerState.Failed;
+                fpScanner.StatusText = status;
+                lblAttendanceResult.Text = status;
+                lblAttendanceResult.ForeColor = ThemeManager.ErrorRed;
+            }
+            else if (status.Contains("Please press"))
+            {
+                fpScanner.ScannerState = ScannerState.Scanning;
+                fpScanner.StatusText = status;
+            }
+        }
+        public void UpdateScannerImage()
+        {
+            if (picFPImg.Image != null)
+            {
+                fpScanner.SetFingerprintImage(new Bitmap(picFPImg.Image));
+            }
+        }
+
+        private void UpdateScannerState(ScannerState state, string message)
+        {
+            fpScanner.ScannerState = state;
+            fpScanner.StatusText = message;
+        }
+
+        private void UpdateEmployeeInfo(int fid)
+        {
+            if (fid > 0)
+            {
+                lblEmployeeInfo.Text = string.Format("Employee #{0}\n{1}", fid, DateTime.Now.ToString("HH:mm:ss"));
+                lblAttendanceResult.Text = "Welcome, Employee #" + fid;
+                lblAttendanceResult.ForeColor = ThemeManager.SuccessGreen;
+            }
+        }
+
+        private void chkDarkTheme_CheckedChanged(object sender, EventArgs e)
+        {
+            ThemeManager.ApplyTheme(this, chkDarkTheme.Checked ? AppTheme.Dark : AppTheme.Light);
+        }
+
+        private void chkAnimations_CheckedChanged(object sender, EventArgs e)
+        {
+            timerAnimation.Enabled = chkAnimations.Checked;
+        }
+
+        private void cmbLanguage_SelectedIndexChanged(object sender, EventArgs e)
+        {
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            CloseDevice();
+            zkfp2.Terminate();
+            base.OnFormClosing(e);
+        }
+
+        private void UpdateScannerState()
+        {
+            string status = textRes.Text;
+            if (status.Contains("succ") || status.Contains("success") || status.Contains("Welcome"))
+            {
+                fpScanner.ScannerState = ScannerState.Verified;
+                fpScanner.StatusText = status;
+            }
+            else if (status.Contains("fail"))
+            {
+                fpScanner.ScannerState = ScannerState.Failed;
+                fpScanner.StatusText = status;
+            }
+            else if (status.Contains("finger") || status.Contains("press"))
+            {
+                fpScanner.ScannerState = ScannerState.Scanning;
+                fpScanner.StatusText = status;
+            }
+        }
+    }
+}

@@ -1,0 +1,48 @@
+<UserControl x:Class="Hris.Views.ReportsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="24" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Reports" Style="{StaticResource PageHeader}"/>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Report:" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox Grid.Column="1" Text="{Binding ReportType}" Style="{StaticResource ComboBoxStyle}" Margin="0,0,12,0">
+                            <ComboBoxItem Content="Attendance"/>
+                            <ComboBoxItem Content="Payroll"/>
+                            <ComboBoxItem Content="Leave"/>
+                            <ComboBoxItem Content="Employee"/>
+                        </ComboBox>
+                        <TextBlock Grid.Column="2" Text="From:" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <DatePicker Grid.Column="3" SelectedDate="{Binding ReportFrom}" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="4" Text="To:" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <DatePicker Grid.Column="5" SelectedDate="{Binding ReportTo}"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button Content="Generate Report" Style="{StaticResource PrimaryButton}" Command="{Binding GenerateReportCommand}" Margin="0,0,8,0"/>
+                        <Button Content="Export CSV" Style="{StaticResource SecondaryButton}" Command="{Binding ExportReportCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Report Content -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Report Output" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                    <TextBox Text="{Binding ReportContent}" Style="{StaticResource TextField}" Height="400" TextWrapping="Wrap" AcceptsReturn="True" IsReadOnly="True" FontFamily="Consolas" FontSize="12"/>
+                    <TextBlock Text="{Binding ExportPath}" Foreground="{StaticResource SuccessBrush}" FontSize="12" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

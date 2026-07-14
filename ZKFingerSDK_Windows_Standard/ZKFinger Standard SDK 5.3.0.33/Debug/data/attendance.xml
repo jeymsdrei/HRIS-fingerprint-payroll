@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<ArrayOfAttendanceRecord xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <AttendanceRecord>
+    <AttendanceID>1</AttendanceID>
+    <EmployeeID>emp1</EmployeeID>
+    <DateTime>2026-07-10T13:06:09.2792933+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>2</AttendanceID>
+    <EmployeeID>emp1</EmployeeID>
+    <DateTime>2026-07-10T13:06:16.9968749+08:00</DateTime>
+    <Action>Time Out</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>3</AttendanceID>
+    <EmployeeID>emp1</EmployeeID>
+    <DateTime>2026-07-10T14:04:31.6628905+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>4</AttendanceID>
+    <EmployeeID>emp1</EmployeeID>
+    <DateTime>2026-07-10T14:04:38.9629003+08:00</DateTime>
+    <Action>Time Out</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>5</AttendanceID>
+    <EmployeeID>emp1</EmployeeID>
+    <DateTime>2026-07-10T14:04:41.335447+08:00</DateTime>
+    <Action>Time Out</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>6</AttendanceID>
+    <EmployeeID>emp1</EmployeeID>
+    <DateTime>2026-07-12T14:44:00.6586126+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>7</AttendanceID>
+    <EmployeeID>2</EmployeeID>
+    <DateTime>2026-07-12T14:44:08.1654098+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>8</AttendanceID>
+    <EmployeeID>3</EmployeeID>
+    <DateTime>2026-07-12T14:44:13.7353729+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>9</AttendanceID>
+    <EmployeeID>2</EmployeeID>
+    <DateTime>2026-07-12T15:49:09.8558833+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>10</AttendanceID>
+    <EmployeeID>2</EmployeeID>
+    <DateTime>2026-07-12T15:49:14.4988163+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>11</AttendanceID>
+    <EmployeeID>emp1</EmployeeID>
+    <DateTime>2026-07-12T15:49:17.7025371+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>12</AttendanceID>
+    <EmployeeID>3</EmployeeID>
+    <DateTime>2026-07-12T15:49:21.5653307+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>13</AttendanceID>
+    <EmployeeID>2</EmployeeID>
+    <DateTime>2026-07-12T16:02:26.4107106+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>14</AttendanceID>
+    <EmployeeID>2</EmployeeID>
+    <DateTime>2026-07-12T16:05:02.5612018+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+  <AttendanceRecord>
+    <AttendanceID>15</AttendanceID>
+    <EmployeeID>3</EmployeeID>
+    <DateTime>2026-07-12T16:05:06.7186748+08:00</DateTime>
+    <Action>Time In</Action>
+  </AttendanceRecord>
+</ArrayOfAttendanceRecord>

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<ArrayOfEmployee xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Employee>
+    <EmployeeID>emp1</EmployeeID>
+    <FirstName>james</FirstName>
+    <MiddleName />
+    <LastName>bibon</LastName>
+    <Department />
+    <Position />
+    <Email />
+    <Phone />
+  </Employee>
+  <Employee>
+    <EmployeeID>2</EmployeeID>
+    <FirstName>jeyms</FirstName>
+    <MiddleName />
+    <LastName>drei</LastName>
+    <Department>cs</Department>
+    <Position />
+    <Email />
+    <Phone />
+  </Employee>
+  <Employee>
+    <EmployeeID>3</EmployeeID>
+    <FirstName>jeymss</FirstName>
+    <MiddleName />
+    <LastName />
+    <Department />
+    <Position />
+    <Email />
+    <Phone />
+    <PhotoPath>C:\Users\Ryzen\source\repos\fingerprint\ZKFingerSDK_Windows_Standard\ZKFinger Standard SDK 5.3.0.33\Debug\data\photos\3.jpg</PhotoPath>
+  </Employee>
+  <Employee>
+    <EmployeeID>4</EmployeeID>
+    <FirstName>dan</FirstName>
+    <MiddleName />
+    <LastName>dan</LastName>
+    <Department />
+    <Position />
+    <Email />
+    <Phone />
+    <PhotoPath>C:\Users\Ryzen\source\repos\fingerprint\ZKFingerSDK_Windows_Standard\ZKFinger Standard SDK 5.3.0.33\Debug\data\photos\4.jpg</PhotoPath>
+  </Employee>
+</ArrayOfEmployee>

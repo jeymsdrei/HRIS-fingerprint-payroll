@@ -1,0 +1,36 @@
+<UserControl x:Class="Hris.Views.AuditLogPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="24" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Audit Logs" Style="{StaticResource PageHeader}"/>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding SearchText}" Style="{StaticResource TextField}" Margin="0,0,8,0"/>
+                        <Button Grid.Column="1" Content="Search" Style="{StaticResource SecondaryButton}" Command="{Binding SearchCommand}" Margin="0,0,8,0"/>
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding Modules}" SelectedItem="{Binding SelectedModule}" Style="{StaticResource ComboBoxStyle}" Width="120" Margin="0,0,8,0"/>
+                        <Button Grid.Column="3" Content="Filter" Style="{StaticResource PrimaryButton}" Command="{Binding FilterByModuleCommand}"/>
+                    </Grid>
+
+                    <DataGrid ItemsSource="{Binding AuditLogs}" Style="{StaticResource DataGridStyle}" Height="450">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Date/Time" Binding="{Binding Timestamp, StringFormat=g}" Width="140"/>
+                            <DataGridTextColumn Header="User" Binding="{Binding Username}" Width="120"/>
+                            <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="100"/>
+                            <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="100"/>
+                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

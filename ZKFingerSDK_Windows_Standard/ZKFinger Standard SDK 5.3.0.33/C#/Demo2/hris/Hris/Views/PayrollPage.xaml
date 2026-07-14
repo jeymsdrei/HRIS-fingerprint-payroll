@@ -1,0 +1,59 @@
+<UserControl x:Class="Hris.Views.PayrollPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="24" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Payroll Management" Style="{StaticResource PageHeader}"/>
+
+            <!-- Process Payroll -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Process Payroll" Style="{StaticResource CardTitle}" Margin="0,0,0,16"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="Employee" FontSize="12" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding Employees}" DisplayMemberPath="FullNameWithCode" SelectedValuePath="Id" SelectedValue="{Binding SelectedEmployeeId}" Style="{StaticResource ComboBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="8,0,8,0">
+                            <TextBlock Text="Period Start" FontSize="12" Margin="0,0,0,4"/>
+                            <DatePicker SelectedDate="{Binding PeriodStart}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="8,0,8,0">
+                            <TextBlock Text="Period End" FontSize="12" Margin="0,0,0,4"/>
+                            <DatePicker SelectedDate="{Binding PeriodEnd}"/>
+                        </StackPanel>
+                        <Button Grid.Column="3" Content="Process Payroll" Style="{StaticResource PrimaryButton}" Command="{Binding ProcessPayrollCommand}" Height="36" VerticalAlignment="Bottom"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Payroll Records -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Payroll History" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                    <DataGrid ItemsSource="{Binding Payrolls}" Style="{StaticResource DataGridStyle}" SelectedItem="{Binding SelectedPayroll}" Height="300">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Employee" Binding="{Binding Employee.FullName}" Width="150"/>
+                            <DataGridTextColumn Header="Period" Binding="{Binding PayrollPeriod}" Width="180"/>
+                            <DataGridTextColumn Header="Gross Pay" Binding="{Binding GrossPay, StringFormat=C}" Width="100"/>
+                            <DataGridTextColumn Header="Deductions" Binding="{Binding TotalDeductions, StringFormat=C}" Width="100"/>
+                            <DataGridTextColumn Header="Net Pay" Binding="{Binding NetPay, StringFormat=C}" Width="100"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80"/>
+                            <DataGridTextColumn Header="Processed" Binding="{Binding ProcessedAt, StringFormat=g}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Generate Payslip" Style="{StaticResource SecondaryButton}" Command="{Binding GeneratePayslipCommand}" Margin="0,0,8,0"/>
+                        <Button Content="Export Report" Style="{StaticResource PrimaryButton}" Command="{Binding ExportReportCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

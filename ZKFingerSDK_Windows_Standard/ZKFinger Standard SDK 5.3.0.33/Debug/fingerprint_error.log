@@ -1,0 +1,78 @@
+2026-07-12 14:04:10.233 [Error  ] TryAutoInitialize | Exception | Exception: Object reference not set to an instance of an object. | StackTrace:    at Demo.Form1.TryAutoInitialize() in c:\Users\Ryzen\source\repos\fingerprint\ZKFingerSDK_Windows_Standard\ZKFinger Standard SDK 5.3.0.33\C#\Demo2\Form1.cs:line 450
+2026-07-12 14:04:19.333 [Error  ] SDK | DefWndProc | DBIdentify | ret=-17 (UNKNOWN_-17)
+2026-07-12 14:04:52.636 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:04:52.893 [Info   ] CloseDevice | Device closed
+2026-07-12 14:10:52.930 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:11:16.951 [Error  ] SDK | DefWndProc | DBIdentify | ret=-17 (UNKNOWN_-17)
+2026-07-12 14:15:45.698 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:15:45.739 [Info   ] CloseDevice | Device closed
+2026-07-12 14:15:57.021 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:18:49.830 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:18:49.947 [Info   ] CloseDevice | Device closed
+2026-07-12 14:19:00.289 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:23:54.468 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:23:54.682 [Info   ] CloseDevice | Device closed
+2026-07-12 14:24:20.276 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:28:38.647 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:28:38.786 [Info   ] CloseDevice | Device closed
+2026-07-12 14:28:46.221 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:29:29.162 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:29:31.135 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:29:46.391 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:30:02.160 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:14.715 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:33:14.734 [Info   ] CloseDevice | Device closed
+2026-07-12 14:33:28.178 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:33:31.900 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:32.934 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:33.323 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:33.504 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:33.651 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:33.798 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:33.958 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:34.143 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:34.345 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:34.526 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:34.698 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:34.908 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:35.078 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:35.268 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:35.485 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:35.817 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:36.056 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:36.319 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:36.564 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:36.805 [Error  ] SDK | TryAutoInitialize | Init | ret=1 (ZKFP_ERR_FAIL)
+2026-07-12 14:33:46.811 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:33:46.855 [Info   ] CloseDevice | Device closed
+2026-07-12 14:33:52.169 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:33:58.526 [Error  ] SDK | DefWndProc | DBIdentify | ret=-17 (UNKNOWN_-17)
+2026-07-12 14:35:15.047 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:35:15.191 [Info   ] CloseDevice | Device closed
+2026-07-12 14:35:22.027 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:36:51.263 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:36:51.448 [Info   ] CloseDevice | Device closed
+2026-07-12 14:41:35.011 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:43:45.938 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:43:46.134 [Info   ] CloseDevice | Device closed
+2026-07-12 14:43:52.581 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 14:46:40.988 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 14:46:41.115 [Info   ] CloseDevice | Device closed
+2026-07-12 15:30:13.499 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 15:47:39.180 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 15:47:39.226 [Info   ] CloseDevice | Device closed
+2026-07-12 15:47:47.041 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 15:51:19.433 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 15:51:19.461 [Info   ] CloseDevice | Device closed
+2026-07-12 15:51:23.609 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 16:01:21.622 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 16:01:21.724 [Info   ] CloseDevice | Device closed
+2026-07-12 16:01:31.737 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 16:04:16.972 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 16:04:17.142 [Info   ] CloseDevice | Device closed
+2026-07-12 16:04:29.305 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 16:04:33.457 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 16:04:33.592 [Info   ] CloseDevice | Device closed
+2026-07-12 16:04:56.049 [Info   ] TryAutoInitialize | Device connected successfully
+2026-07-12 16:07:06.875 [Info   ] OnFormClosing | Application shutting down
+2026-07-12 16:07:06.901 [Info   ] CloseDevice | Device closed

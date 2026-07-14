@@ -1,0 +1,113 @@
+<Window x:Class="Hris.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Hris.ViewModels"
+        xmlns:v="clr-namespace:Hris.Views"
+
+        Title="HRIS Enterprise"
+        Width="1366" Height="768"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="{StaticResource SurfaceBrush}">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:EmployeeViewModel}"><v:EmployeePage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AttendanceViewModel}"><v:AttendancePage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PayrollViewModel}"><v:PayrollPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LeaveViewModel}"><v:LeavePage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UserManagementViewModel}"><v:UserManagementPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AuditLogViewModel}"><v:AuditLogPage/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsPage/></DataTemplate>
+
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource SecondaryBrush}">
+            <Grid Margin="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Padding="20,24">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" Background="{StaticResource PrimaryBrush}">
+                            <TextBlock Text="HR" FontSize="16" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="HRIS" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="Enterprise" FontSize="11" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
+                    <StackPanel Margin="0,8,0,0">
+                        <Button Content="  Dashboard" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Dashboard"/>
+                        <Button Content="  Employees" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Employees"/>
+                        <Button Content="  Attendance" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Attendance"/>
+                        <Button Content="  Payroll" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Payroll"/>
+                        <Button Content="  Leaves" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Leaves"/>
+                        <Button Content="  Reports" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Reports"/>
+
+                        <Border Height="1" Background="#334155" Margin="20,8"/>
+                        <Button Content="  User Management" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Users"/>
+                        <Button Content="  Audit Logs" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="AuditLogs"/>
+                        <Button Content="  Settings" Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Settings"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="2" Padding="20,16" BorderBrush="#334155" BorderThickness="0,1,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{Binding UserDisplayName}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                            <TextBlock Text="{Binding UserRole}" FontSize="11" Foreground="#94A3B8"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Logout" Background="Transparent" BorderThickness="0" Foreground="#EF4444" FontSize="12" Cursor="Hand" Command="{Binding LogoutCommand}" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{StaticResource CardBrush}" Padding="24,16" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding CurrentPage}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <Run Text="Notifications: "/><Run Text="{Binding NotificationCount}"/>
+                        </TextBlock>
+                        <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center">
+                            <Run Text="Last login: "/><Run Text="{Binding CurrentUser.LastLogin, StringFormat=g}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}"/>
+        </Grid>
+    </Grid>
+</Window>
